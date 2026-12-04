@@ -1,0 +1,12 @@
+name: olist_analytics
+version: '1.0'
+config-version: 2
+profile: olist
+models:
+  olist_analytics:
+    silver:
+      +schema: silver
+      +materialized: view
+    gold:
+      +schema: gold
+      +materialized: table

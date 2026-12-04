@@ -1,0 +1,64 @@
+name: olist-analytics
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: olist
+      POSTGRES_USER: olist
+      POSTGRES_PASSWORD: ${WAREHOUSE_PASSWORD:-olist_local}
+      METABASE_PASSWORD: ${METABASE_PASSWORD:-olist_metabase}
+    volumes:
+      - warehouse:/var/lib/postgresql/data
+      - ./infra/init.sh:/docker-entrypoint-initdb.d/10-init.sh:ro
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U olist -d olist -h 127.0.0.1']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  airflow:
+    build: .
+    command: standalone
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
+      AIRFLOW__CORE__DAGS_FOLDER: /project/dags
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://olist:${WAREHOUSE_PASSWORD:-olist_local}@postgres:5432/airflow
+      PYTHONPATH: /project
+      OLIST_DATA_DIR: /data
+      DBT_PROJECT_DIR: /project/dbt
+      WAREHOUSE_HOST: postgres
+      WAREHOUSE_PORT: '5432'
+      WAREHOUSE_DB: olist
+      WAREHOUSE_USER: olist
+      WAREHOUSE_PASSWORD: ${WAREHOUSE_PASSWORD:-olist_local}
+    volumes:
+      - ./dags:/project/dags:ro
+      - ./pipeline:/project/pipeline:ro
+      - ./dbt:/project/dbt:ro
+      - ./data:/data:ro
+      - airflow_state:/opt/airflow
+    ports:
+      - '127.0.0.1:${AIRFLOW_PORT:-8080}:8080'
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  metabase:
+    image: metabase/metabase:v0.63.19
+    environment:
+      MB_DB_TYPE: postgres
+      MB_DB_HOST: postgres
+      MB_DB_PORT: '5432'
+      MB_DB_DBNAME: metabase
+      MB_DB_USER: metabase
+      MB_DB_PASS: ${METABASE_PASSWORD:-olist_metabase}
+    ports:
+      - '127.0.0.1:${METABASE_PORT:-3000}:3000'
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  warehouse:
+  airflow_state:
