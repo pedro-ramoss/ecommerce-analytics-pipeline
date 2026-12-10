@@ -17,6 +17,8 @@ ROWS = {
         ("o1", "c1", "delivered", "2018-01-02 12:00", "2018-01-09 21:00", "2018-01-08"),
         ("o2", "c2", "canceled", "2018-01-03 12:00", "", "2018-01-08"),
         ("o3", "c1", "delivered", "2018-01-04 12:00", "2018-01-08 23:00", "2018-01-08"),
+        # Fora do período de análise: não pode aparecer nos indicadores.
+        ("o4", "c1", "delivered", "2016-10-05 12:00", "2016-10-20 12:00", "2016-10-10"),
     ],
     "customers": [("c1", "u1", "sao paulo", "SP"), ("c2", "u2", "recife", "PE")],
     "order_items": [
@@ -24,14 +26,17 @@ ROWS = {
         ("o1", 2, "p1", "s1", 20, 5),
         ("o2", 1, "p2", "s1", 999, 5),
         ("o3", 1, "p2", "s1", 40, 5),
+        ("o4", 1, "p1", "s1", 500, 5),
     ],
     "products": [("p1", "livros"), ("p2", "")],
     "sellers": [("s1", "curitiba", "PR")],
-    "order_payments": [("o1", 1, "credit_card", 90), ("o1", 2, "voucher", 25), ("o3", 1, "boleto", 45)],
+    "order_payments": [("o1", 1, "credit_card", 90), ("o1", 2, "voucher", 25), ("o3", 1, "boleto", 45),
+                       ("o4", 1, "boleto", 505)],
     "order_reviews": [
         ("r1", "o1", 2, "2018-01-09", "2018-01-10"),
         ("r2", "o1", 5, "2018-01-10", "2018-01-11"),
         ("r3", "o3", 3, "2018-01-10", "2018-01-11"),
+        ("r4", "o4", 1, "2016-10-21", "2016-10-22"),
     ],
 }
 
@@ -72,6 +77,7 @@ def test_warehouse_reloads_changed_snapshot_and_preserves_state_on_failure(tmp_p
     assert query(
         "select item_count, paid_total, review_score, delay_days from gold.fct_orders where order_id = 'o1'"
     ) == [(2, Decimal("115"), 5, 1)]
+    assert query("select delay_days from gold.fct_orders where order_id = 'o4'") == [(10,)]
     assert query("select region, revenue from gold.sales_by_region") == [("Sudeste", Decimal("140"))]
     assert query("select category_name, units_sold, revenue from gold.category_sales order by 1") == [
         ("Livros", 2, Decimal("100")), ("Sem categoria", 1, Decimal("40"))
@@ -82,7 +88,7 @@ def test_warehouse_reloads_changed_snapshot_and_preserves_state_on_failure(tmp_p
     with pytest.raises(ValueError, match="sem dados"):
         ingest()
     assert query("select * from bronze.loads order by table_name") == loads
-    assert query("select count(*) from bronze.order_items") == [(4,)]
+    assert query("select count(*) from bronze.order_items") == [(5,)]
 
     write_csv(tmp_path, "order_reviews", ROWS["order_reviews"])
     ingest()
