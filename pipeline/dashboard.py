@@ -6,29 +6,49 @@ from urllib.request import Request, urlopen
 
 
 DASHBOARD = "Olist | Vendas e entregas"
+
+
+def formats(**columns):
+    """Formato brasileiro (1.234,56) por coluna; moeda=True acrescenta R$."""
+    settings = {}
+    for column, (decimals, currency) in columns.items():
+        style = {"number_separators": ",.", "decimals": decimals}
+        if currency:
+            style.update(number_style="currency", currency="BRL", currency_style="symbol")
+        settings[json.dumps(["name", column], ensure_ascii=False, separators=(",", ":"))] = style
+    return {"column_settings": settings}
+
+
 QUESTIONS = (
     ("Faturamento mensal (R$)", "line",
      'select month_start as "Mês", revenue as "Faturamento (R$)" '
-     "from gold.sales_monthly order by month_start"),
+     "from gold.sales_monthly order by month_start",
+     formats(**{"Faturamento (R$)": (0, True)})),
     ("Ticket médio (R$)", "line",
      'select month_start as "Mês", average_ticket as "Ticket médio (R$)" '
-     "from gold.sales_monthly order by month_start"),
+     "from gold.sales_monthly order by month_start",
+     formats(**{"Ticket médio (R$)": (2, True)})),
     ("Pedidos por mês", "bar",
      'select month_start as "Mês", orders_placed as "Pedidos" '
-     "from gold.sales_monthly order by month_start"),
+     "from gold.sales_monthly order by month_start",
+     formats(Pedidos=(0, False))),
     ("Produtos mais vendidos", "table",
      'select product_id as "Produto", category as "Categoria", units_sold as "Unidades vendidas", '
      'revenue as "Faturamento (R$)" from gold.product_sales '
-     "order by units_sold desc, product_id limit 15"),
+     "order by units_sold desc, product_id limit 15",
+     formats(**{"Unidades vendidas": (0, False), "Faturamento (R$)": (2, True)})),
     ("Faturamento por região (R$)", "bar",
      'select region as "Região", sum(revenue) as "Faturamento (R$)" from gold.sales_by_region '
-     'group by region order by 2 desc'),
+     'group by region order by 2 desc',
+     formats(**{"Faturamento (R$)": (0, True)})),
     ("Entregas em atraso (%)", "line",
      'select month_start as "Mês", late_rate_pct as "Entregas em atraso (%)" '
-     "from gold.sales_monthly order by month_start"),
+     "from gold.sales_monthly order by month_start",
+     formats(**{"Entregas em atraso (%)": (1, False)})),
     ("Nota média dos clientes", "line",
      'select month_start as "Mês", average_review as "Nota média" '
-     "from gold.sales_monthly order by month_start"),
+     "from gold.sales_monthly order by month_start",
+     formats(**{"Nota média": (2, False)})),
 )
 
 
@@ -73,7 +93,7 @@ def provision(api, database_name):
              if card.get("name") and card.get("collection_id") == dashboard.get("collection_id")}
 
     tiles = []
-    for index, (name, display, query) in enumerate(QUESTIONS):
+    for index, (name, display, query, settings) in enumerate(QUESTIONS):
         payload = {
             "name": name,
             "display": display,
@@ -83,7 +103,7 @@ def provision(api, database_name):
                 "database": database["id"],
                 "stages": [{"lib/type": "mbql.stage/native", "native": query}],
             },
-            "visualization_settings": {},
+            "visualization_settings": settings,
         }
         if name in cards:
             card = api.request("PUT", f"/card/{cards[name]['id']}", payload)
