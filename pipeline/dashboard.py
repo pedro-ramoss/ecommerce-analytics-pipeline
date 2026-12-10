@@ -8,21 +8,27 @@ from urllib.request import Request, urlopen
 DASHBOARD = "Olist | Vendas e entregas"
 QUESTIONS = (
     ("Faturamento mensal (R$)", "line",
-     "select month_start, revenue from gold.sales_monthly order by month_start"),
+     'select month_start as "Mês", revenue as "Faturamento (R$)" '
+     "from gold.sales_monthly order by month_start"),
     ("Ticket médio (R$)", "line",
-     "select month_start, average_ticket from gold.sales_monthly order by month_start"),
+     'select month_start as "Mês", average_ticket as "Ticket médio (R$)" '
+     "from gold.sales_monthly order by month_start"),
     ("Pedidos por mês", "bar",
-     "select month_start, orders_placed from gold.sales_monthly order by month_start"),
+     'select month_start as "Mês", orders_placed as "Pedidos" '
+     "from gold.sales_monthly order by month_start"),
     ("Produtos mais vendidos", "table",
-     "select product_id, category, units_sold, revenue from gold.product_sales "
+     'select product_id as "Produto", category as "Categoria", units_sold as "Unidades vendidas", '
+     'revenue as "Faturamento (R$)" from gold.product_sales '
      "order by units_sold desc, product_id limit 15"),
     ("Faturamento por região (R$)", "bar",
-     "select region, sum(revenue) as revenue from gold.sales_by_region "
-     "group by region order by revenue desc"),
+     'select region as "Região", sum(revenue) as "Faturamento (R$)" from gold.sales_by_region '
+     'group by region order by 2 desc'),
     ("Entregas em atraso (%)", "line",
-     "select month_start, late_rate_pct from gold.sales_monthly order by month_start"),
+     'select month_start as "Mês", late_rate_pct as "Entregas em atraso (%)" '
+     "from gold.sales_monthly order by month_start"),
     ("Nota média dos clientes", "line",
-     "select month_start, average_review from gold.sales_monthly order by month_start"),
+     'select month_start as "Mês", average_review as "Nota média" '
+     "from gold.sales_monthly order by month_start"),
 )
 
 
