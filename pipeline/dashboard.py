@@ -39,7 +39,7 @@ QUESTIONS = (
     ("Faturamento por região (R$)", "bar",
      'select region as "Região", sum(revenue) as "Faturamento (R$)" from gold.sales_by_region '
      'group by region order by 2 desc',
-     formats(**{"Faturamento (R$)": (0, True)})),
+     {**formats(**{"Faturamento (R$)": (0, True)}), "graph.y_axis.labels_enabled": False}),
     ("Entregas em atraso (%)", "line",
      'select month_start as "Mês", late_rate_pct as "Entregas em atraso (%)" '
      "from gold.sales_monthly order by month_start",
