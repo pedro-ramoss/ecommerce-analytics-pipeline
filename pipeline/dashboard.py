@@ -32,11 +32,10 @@ QUESTIONS = (
      'select month_start as "Mês", orders_placed as "Pedidos" '
      "from gold.sales_monthly order by month_start",
      formats(Pedidos=(0, False))),
-    ("Produtos mais vendidos", "table",
-     'select product_id as "Produto", category as "Categoria", units_sold as "Unidades vendidas", '
-     'revenue as "Faturamento (R$)" from gold.product_sales '
-     "order by units_sold desc, product_id limit 15",
-     formats(**{"Unidades vendidas": (0, False), "Faturamento (R$)": (2, True)})),
+    ("Categorias mais vendidas (unidades)", "row",
+     'select category_name as "Categoria", units_sold as "Unidades vendidas" '
+     "from gold.category_sales order by units_sold desc, category_name limit 7",
+     formats(**{"Unidades vendidas": (0, False)})),
     ("Faturamento por região (R$)", "bar",
      'select region as "Região", sum(revenue) as "Faturamento (R$)" from gold.sales_by_region '
      'group by region order by 2 desc',

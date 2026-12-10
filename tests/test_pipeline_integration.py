@@ -73,8 +73,8 @@ def test_warehouse_reloads_changed_snapshot_and_preserves_state_on_failure(tmp_p
         "select item_count, paid_total, review_score, delay_days from gold.fct_orders where order_id = 'o1'"
     ) == [(2, Decimal("115"), 5, 1)]
     assert query("select region, revenue from gold.sales_by_region") == [("Sudeste", Decimal("140"))]
-    assert query("select product_id, units_sold from gold.product_sales order by product_id") == [
-        ("p1", 2), ("p2", 1)
+    assert query("select category_name, units_sold, revenue from gold.category_sales order by 1") == [
+        ("Livros", 2, Decimal("100")), ("Sem categoria", 1, Decimal("40"))
     ]
 
     write_csv(tmp_path, "order_items", [ROWS["order_items"][0], *ROWS["order_items"][2:]])

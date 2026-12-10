@@ -23,14 +23,14 @@ O PostgreSQL guarda as três camadas. Na Bronze, cada arquivo tem uma assinatura
 
 ## Modelo comercial
 
-Um pedido pode ter vários itens, pagamentos e avaliações. Somar o preço depois de juntar essas três tabelas multiplicaria as vendas. Por isso, a fato de pedidos recebe os totais de itens e pagamentos já agrupados. A fato de itens mantém cada unidade vendida para o ranking de produtos.
+Um pedido pode ter vários itens, pagamentos e avaliações. Somar o preço depois de juntar essas três tabelas multiplicaria as vendas. Por isso, a fato de pedidos recebe os totais de itens e pagamentos já agrupados. A fato de itens mantém cada unidade vendida para o ranking de categorias.
 
 | Indicador | Regra |
 |---|---|
 | Faturamento | Soma dos preços dos itens de pedidos entregues, em reais, sem frete |
 | Ticket médio | Faturamento dividido pelo número de pedidos entregues |
 | Volume de pedidos | Todos os pedidos criados, incluindo cancelamentos |
-| Produtos mais vendidos | Unidades em pedidos entregues, agrupadas por produto |
+| Categorias mais vendidas | Unidades em pedidos entregues, agrupadas por categoria de produto |
 | Vendas por região | Faturamento pela UF do cliente |
 | Entregas em atraso | Percentual de entregas concluídas após o dia prometido, entre as que têm as duas datas |
 | Avaliação média | Última avaliação disponível por pedido, considerando apenas pedidos avaliados |

@@ -12,14 +12,14 @@
 | silver.stg_sellers | Vendedor | seller_id, city, state |
 | gold.dim_date | Dia entre a primeira e a última compra | date_day, month_start, year, month |
 | gold.dim_customer | Cadastro de cliente | Campos de stg_customers e region, derivada da UF |
-| gold.dim_product | Produto | product_id e category, com “sem categoria” para valores ausentes |
+| gold.dim_product | Produto | product_id, category (código da origem, com “sem categoria” para valores ausentes) e category_name (nome legível do seed category_names) |
 | gold.dim_seller | Vendedor | seller_id, city, state |
 | gold.fct_order_items | Unidade vendida | order_id, item_number, product_id, seller_id, customer_id, purchase_date, order_status, price, freight |
 | gold.fct_orders | Pedido | order_id, customer_id, purchase_date, order_status, purchased_at, delivered_at, estimated_delivery_date, item_count, items_total, freight_total, paid_total, review_score, delay_days |
 | gold.sales_monthly | Mês da compra | month_start, orders_placed, orders_delivered, revenue, average_ticket, deliveries_with_dates, late_orders, late_rate_pct, average_review, reviewed_orders |
 | gold.sales_by_region | Região e UF do cliente | region, state, delivered_orders, revenue |
-| gold.product_sales | Produto entregue | product_id, category, units_sold, revenue |
+| gold.category_sales | Categoria de produto entregue | category_name, units_sold, revenue |
 
-As três relações de indicadores (sales_monthly, sales_by_region e product_sales) consideram apenas compras entre analysis_start e analysis_end, definidas em `dbt/dbt_project.yml`. As fatos e dimensões guardam a base completa.
+As três relações de indicadores (sales_monthly, sales_by_region e category_sales) consideram apenas compras entre analysis_start e analysis_end, definidas em `dbt/dbt_project.yml`. As fatos e dimensões guardam a base completa.
 
 Na Bronze, as sete tabelas de origem mantêm em texto os campos listados em `pipeline/ingest.py`. Um pedido sem avaliação conserva review_score nulo. Em entregas no prazo, delay_days vale zero. Quando faltam datas ou o pedido não foi entregue, delay_days é nulo. Para o ticket, um pedido entregue sem itens contribui com zero no numerador e uma unidade no denominador.

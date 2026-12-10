@@ -10,6 +10,9 @@ models:
     gold:
       +schema: gold
       +materialized: table
+seeds:
+  olist_analytics:
+    +schema: silver
 vars:
   # Meses com operação completa. Set–dez/2016 e set–out/2018 têm de 1 a 324 pedidos.
   analysis_start: '2017-01-01'

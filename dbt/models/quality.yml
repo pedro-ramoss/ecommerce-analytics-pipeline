@@ -48,6 +48,15 @@ models:
         data_tests:
           - not_null
           - unique
+      - name: category_name
+        data_tests:
+          - not_null
+  - name: category_names
+    columns:
+      - name: category
+        data_tests:
+          - not_null
+          - unique
   - name: dim_seller
     columns:
       - name: seller_id
