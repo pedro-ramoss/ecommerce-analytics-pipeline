@@ -2,6 +2,8 @@
 
 Quanto o e-commerce vendeu em pedidos entregues? Em quais regiões? Quantas entregas passaram da data prometida? Este projeto usa os dados públicos da Olist para responder a essas perguntas no Metabase. [Base original no Kaggle](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce)
 
+![Painel do Metabase com faturamento mensal, ticket médio, pedidos, produtos mais vendidos, faturamento por região, entregas em atraso e nota média](docs/img/painel-metabase.png)
+
 ## Arquitetura
 
 ```mermaid
