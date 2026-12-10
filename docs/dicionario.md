@@ -20,4 +20,6 @@
 | gold.sales_by_region | Região e UF do cliente | region, state, delivered_orders, revenue |
 | gold.product_sales | Produto entregue | product_id, category, units_sold, revenue |
 
+As três relações de indicadores (sales_monthly, sales_by_region e product_sales) consideram apenas compras entre analysis_start e analysis_end, definidas em `dbt/dbt_project.yml`. As fatos e dimensões guardam a base completa.
+
 Na Bronze, as sete tabelas de origem mantêm em texto os campos listados em `pipeline/ingest.py`. Um pedido sem avaliação conserva review_score nulo. Em entregas no prazo, delay_days vale zero. Quando faltam datas ou o pedido não foi entregue, delay_days é nulo. Para o ticket, um pedido entregue sem itens contribui com zero no numerador e uma unidade no denominador.

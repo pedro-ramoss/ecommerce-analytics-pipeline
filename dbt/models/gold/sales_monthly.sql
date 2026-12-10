@@ -11,4 +11,5 @@ select d.month_start, count(*) as orders_placed,
     count(f.review_score) as reviewed_orders
 from {{ ref('fct_orders') }} f
 join {{ ref('dim_date') }} d on f.purchase_date = d.date_day
+where f.purchase_date between '{{ var("analysis_start") }}' and '{{ var("analysis_end") }}'
 group by d.month_start

@@ -35,7 +35,7 @@ Um pedido pode ter vários itens, pagamentos e avaliações. Somar o preço depo
 | Entregas em atraso | Percentual de entregas concluídas após o dia prometido, entre as que têm as duas datas |
 | Avaliação média | Última avaliação disponível por pedido, considerando apenas pedidos avaliados |
 
-Os gráficos mensais usam o mês da compra. O faturamento é uma medida comercial dos produtos entregues. A base não informa comissão, impostos nem receita líquida da plataforma.
+Os gráficos mensais usam o mês da compra. Os indicadores cobrem de janeiro de 2017 a agosto de 2018. Fora desse intervalo, a base tem de 1 a 324 pedidos por mês, e um ou dois pedidos virariam a média do mês. Por isso esses meses ficam de fora (variáveis `analysis_start` e `analysis_end` em `dbt/dbt_project.yml`). O faturamento é uma medida comercial dos produtos entregues. A base não informa comissão, impostos nem receita líquida da plataforma.
 
 ## Execução local
 
