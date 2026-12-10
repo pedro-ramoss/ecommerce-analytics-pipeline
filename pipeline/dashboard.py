@@ -47,7 +47,8 @@ QUESTIONS = (
     ("Nota média dos clientes", "line",
      'select month_start as "Mês", average_review as "Nota média" '
      "from gold.sales_monthly order by month_start",
-     formats(**{"Nota média": (2, False)})),
+     {**formats(**{"Nota média": (2, False)}),
+      "graph.y_axis.auto_range": False, "graph.y_axis.min": 1, "graph.y_axis.max": 5}),
 )
 
 
